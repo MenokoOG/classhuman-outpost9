@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { logBoundaryError } from "@/lib/log-boundary-error";
 import { fileErrors, type ProgressFileError } from "@/progress-file/progress-file-errors";
 import { MAX_FILE_BYTES } from "@/progress-file/progress-file-format";
 import { parseProgressFile } from "@/progress-file/parse-progress";
@@ -18,6 +19,7 @@ const count = (number: number, one: string, many: string): string => `${number} 
 const describe = (state: ProgressState): string =>
   `${count(state.completedLessons.length, "lesson", "lessons")} done and ${count(state.quizResults.length, "practice exam result", "practice exam results")}`;
 
+/** The browser failed to hand over the bytes. Reported with the nearest code, NOT_TEXT. */
 const UNREADABLE: ProgressFileError = { code: "NOT_TEXT", message: "The browser could not read this file. Choose it again." };
 
 /**
@@ -30,7 +32,11 @@ export function ProgressImport() {
   const { course } = useCourseIndex();
   const current = useProgress().state;
   const hash = useSha256();
-  const [step, setStep] = useState<Step>({ kind: "idle" });
+  const [step, setStepState] = useState<Step>({ kind: "idle" });
+  const setStep = (next: Step): void => {
+    if (next.kind === "rejected") logBoundaryError("progress-file", next.error.code);
+    setStepState(next);
+  };
   const panel = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { logBoundaryError } from "@/lib/log-boundary-error";
 import type { CourseIndex } from "@/progress/course-index";
 import { createProgressStore, type ProgressSnapshot, type ProgressStore } from "@/progress/progress-store";
 import { PROGRESS_STORAGE_KEY } from "@/progress/progress-types";
@@ -31,12 +32,24 @@ export function ProgressProvider({ course, appVersion, children, store }: Progre
   });
 
   useEffect(() => {
+    // Log a storage problem once each time it starts. The entry holds a code, never the progress itself.
+    let last = "";
+    const report = (): void => {
+      const { saveFailure, unreadable } = value.store.snapshot();
+      const code = saveFailure !== null ? `SAVE_${saveFailure.toUpperCase()}` : unreadable ? "READ_INVALID" : "";
+      if (code !== "" && code !== last) logBoundaryError("progress", code);
+      last = code;
+    };
+    const stopReporting = value.store.subscribe(report);
     value.store.load();
     const onStorage = (event: StorageEvent): void => {
       if (event.key === PROGRESS_STORAGE_KEY || event.key === null) value.store.load();
     };
     window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    return () => {
+      stopReporting();
+      window.removeEventListener("storage", onStorage);
+    };
   }, [value]);
 
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;

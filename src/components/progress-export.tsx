@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { downloadText } from "@/lib/download-text";
+import { errorCode, logBoundaryError } from "@/lib/log-boundary-error";
 import { allLessons } from "@/progress/course-index";
 import { progressFileName, serializeProgress } from "@/progress-file/serialize-progress";
 import { useCourseIndex, useProgressStore } from "./progress-provider";
@@ -22,7 +23,8 @@ export function ProgressExport() {
       const text = await serializeProgress(store.snapshot().state, { appVersion, exportedAt: now, lessonTitle: (id) => titles.get(id), hash });
       downloadText(progressFileName(now), text, "text/markdown;charset=utf-8");
       setMessage(`Made ${progressFileName(now)}. Look in your downloads folder.`);
-    } catch {
+    } catch (error) {
+      logBoundaryError("progress-file", `EXPORT_${errorCode(error)}`);
       setMessage("The progress file could not be made. Nothing was downloaded.");
     }
   };
