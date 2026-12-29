@@ -180,6 +180,13 @@ ul.plain-list li { margin-bottom: 10px; max-width: 72ch; }
 /* Trainer notes show only when the toggle is on. */
 .notes-off .teach { display: none; }
 
+/* A phone has room for the site name and where you are, so parent crumbs step aside. */
+@media (max-width: 560px) {
+  .site-header .wrap { gap: 8px; }
+  .site-header a.crumb:not([aria-current]) { display: none; }
+  .site-header .crumb::before { margin-right: 8px; }
+}
+
 @media (max-width: 820px) {
   .track-grid, .point { grid-template-columns: minmax(0, 1fr); }
   .point .point-text, .point .point-code { grid-column: 1; }
