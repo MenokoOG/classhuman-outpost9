@@ -18,8 +18,10 @@ export default defineConfig({
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
     command: `node scripts/serve-out.mjs ${PORT}`,
-    url: `http://127.0.0.1:${PORT}${BASE_PATH}/`,
-    reuseExistingServer: !process.env.CI,
+    // Wait for the server's own "listening" line instead of probing the port.
+    // On WSL with mirrored networking, a probe of a closed local port can hang
+    // for over 2 minutes before it fails.
+    wait: { stdout: /serve-out: http/ },
     timeout: 30_000,
   },
 });
