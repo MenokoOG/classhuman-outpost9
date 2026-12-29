@@ -11,7 +11,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],
-      // Route files are thin and are covered by the end-to-end suite.
+      // Route files only compose tested parts. The end-to-end suite covers them.
       exclude: ["src/app/**"],
       reporter: ["text", "json-summary"],
       thresholds: { lines: 80, statements: 80, functions: 80, branches: 80 },
