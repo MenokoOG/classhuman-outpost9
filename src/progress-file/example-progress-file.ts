@@ -1,15 +1,20 @@
 import { toCourseIndex } from "@/content/course-index";
 import type { Course } from "@/content/types";
 import { webCryptoSha256 } from "@/lib/sha256";
-import { parseProgressFile } from "@/progress-file/parse-progress";
-import { progressFileName, serializeProgress } from "@/progress-file/serialize-progress";
 import { examQuizId } from "@/progress/course-index";
 import { PROGRESS_FORMAT_VERSION, type ProgressState } from "@/progress/progress-types";
+import { parseProgressFile } from "./parse-progress";
+import { progressFileName, serializeProgress } from "./serialize-progress";
 
 /** Fixed times, so every build writes the same example. */
 const EXPORTED_AT = new Date("2026-12-29T12:00:00.000Z");
 const COMPLETED_AT = "2026-12-29T11:58:03.120Z";
 const ANSWERED = 2;
+/**
+ * progressFileName reads the local date. This is the UTC date of EXPORTED_AT as a local date,
+ * so the name is the same in every time zone and matches the exportedAt line in the file.
+ */
+const EXPORTED_ON = new Date(EXPORTED_AT.getUTCFullYear(), EXPORTED_AT.getUTCMonth(), EXPORTED_AT.getUTCDate());
 
 export interface ExampleProgressFile {
   readonly fileName: string;
@@ -55,5 +60,5 @@ export async function buildExampleProgressFile(course: Course, appVersion: strin
 
   const readBack = await parseProgressFile(new TextEncoder().encode(text), { hash, course: toCourseIndex(course) });
   if (!readBack.ok) throw new Error(`The example progress file does not read back: ${readBack.error.code}`);
-  return { fileName: progressFileName(EXPORTED_AT), text };
+  return { fileName: progressFileName(EXPORTED_ON), text };
 }

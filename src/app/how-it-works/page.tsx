@@ -3,10 +3,10 @@ import Link from "next/link";
 import { CodeBox } from "@/components/code-box";
 import { SiteHeader } from "@/components/site-header";
 import { loadCourse } from "@/content/load-course";
-import { FILE_FORMAT_ANCHOR, howItWorksPath, progressPath } from "@/lib/routes";
+import { FILE_FORMAT_ANCHOR, progressPath } from "@/lib/routes";
+import { buildExampleProgressFile } from "@/progress-file/example-progress-file";
 import { FILE_FORMAT_VERSION, HEADER_KEYS, MAX_FILE_BYTES, RESULT_FIELDS } from "@/progress-file/progress-file-format";
 import packageJson from "../../../package.json";
-import { buildExampleProgressFile } from "./example-progress-file";
 
 const PAGE_TITLE = "How this site works";
 
@@ -29,7 +29,7 @@ export default async function HowItWorksPage() {
 
   return (
     <>
-      <SiteHeader crumbs={[{ label: PAGE_TITLE, href: howItWorksPath() }]} onHowItWorksPage />
+      <SiteHeader onHowItWorksPage />
       <main id="main" className="theme t-pcep r0">
         <section className="band" aria-labelledby="page-title">
           <div className="wrap stack">
@@ -43,7 +43,8 @@ export default async function HowItWorksPage() {
             <h2 id="course">What the course is</h2>
             <p>
               The course has {count(course.modules.length, "track", "tracks")} and {count(lessons.length, "lesson", "lessons")}. Each lesson has
-              the big idea, what you need to know, a mission and a short check called Check yourself. The checks hold{" "}
+              the big idea, what you need to know, a mission, pro tips, a list called When it breaks and a short check called Check yourself.
+              Each lesson also has trainer notes. They show when the Trainer notes switch in the top bar is on. The checks hold{" "}
               {count(questions.length, "question", "questions")} in all.
             </p>
             <p>
@@ -84,12 +85,14 @@ export default async function HowItWorksPage() {
             </p>
             <h3>Download it</h3>
             <p>
-              Download progress file saves a text file named <code>outpost9-progress-YYYY-MM-DD.md</code>, with the day you made it.
+              Download progress file saves a text file named <code>outpost9-progress-YYYY-MM-DD.md</code>. The date in the name is the
+              day you made it, by your device&apos;s clock.
             </p>
             <h3>Bring it back</h3>
             <p>
-              Choose the file. The course shows what it holds and the day it was made. Nothing changes until you press Replace my progress. The
-              file then replaces the progress in the browser. The two are not merged.
+              Choose the file. The course shows what it holds and the date it was made. That date is in UTC, taken from the exportedAt line,
+              so it can be one day off from the date in the file name. Nothing changes until you press Replace my progress. The file then
+              replaces the progress in the browser. The two are not merged.
             </p>
             <h3>When a file is refused</h3>
             <p>A refused file changes nothing. The page gives the reason. A file is refused when:</p>
@@ -116,7 +119,8 @@ export default async function HowItWorksPage() {
                 The header is {HEADER_KEYS.length} lines between two <code>---</code> lines, in this order: {inOrder(HEADER_KEYS)}.
               </li>
               <li>
-                Lines under the title that start with <code>&gt;</code> are notes for people. The course skips them.
+                A note line starts with <code>&gt;</code> and a space, and sits between the title and the Completed lessons section. Notes
+                are for people. The course skips them.
               </li>
               <li>Completed lessons has one lesson ID per line. The course ignores the title after the colon.</li>
               <li>
@@ -124,7 +128,7 @@ export default async function HowItWorksPage() {
                 you answered. An answer is the option&apos;s position in the course content, counted from 0, so it stays the same when the page
                 shuffles the options.
               </li>
-              <li>Numbers are whole, with no leading zeros. Blank lines are skipped. Line endings may be LF or CRLF.</li>
+              <li>Numbers are whole, with no leading zeros. Below the header, blank lines are skipped. Line endings may be LF or CRLF.</li>
               <li>
                 The checksum is SHA-256 over the progress itself. It leaves out appVersion, exportedAt, the lesson titles and the notes. It
                 catches damage and hand edits. It does not prove who made the file, so a progress file is a self-report.
@@ -152,8 +156,9 @@ export default async function HowItWorksPage() {
             <h3>Updates</h3>
             <p>
               When a new version is published, the site fetches it in the background on your next online visit. A message then offers a Reload
-              to update button. Nothing changes under the page you have open. The new version takes over when you press the button, or once
-              every tab of the course is closed. Your saved progress stays. An exam in progress starts over.
+              to update button. The new version waits until you press the button, or until every tab of the course is closed. If the course
+              is open in more than one tab, close the others before you press the button. Pressing it moves every open tab to the new
+              version, and only the tab you pressed it in reloads. Your saved progress stays. An exam in progress starts over.
             </p>
           </div>
         </section>
