@@ -47,6 +47,12 @@ test("after one online load the course works offline (AT-4.1, SC4)", async ({ pa
     expect(await savedProgress(page)).toMatchObject({ completedLessons: (before as { completedLessons: string[] }).completedLessons });
   });
 
+  await test.step("open the explainer", async () => {
+    await page.goto("./how-it-works/");
+    await expect(page.getByRole("heading", { level: 1, name: "How this site works" })).toBeVisible();
+    await expect(page.locator(".code-box")).toContainText("format: outpost9-progress");
+  });
+
   await test.step("a path with no trailing slash still opens", async () => {
     await page.goto("./modules/pcep");
     await expect(page).toHaveURL(/\/modules\/pcep\/$/);

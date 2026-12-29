@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { chooseFile, downloadProgress, makeProgress } from "./progress";
 
-const PATHS = ["./", "./modules/pcep/", "./modules/pcep/lessons/pcep-1/", "./modules/pcep/quizzes/exam/", "./progress/", "./offline/", "./no-such-page/"];
+const PATHS = ["./", "./modules/pcep/", "./modules/pcep/lessons/pcep-1/", "./modules/pcep/quizzes/exam/", "./progress/", "./how-it-works/", "./offline/", "./no-such-page/"];
 
 /** Collect Content Security Policy violations from every document the page loads. */
 async function watchPolicy(page: Page): Promise<() => Promise<string[]>> {

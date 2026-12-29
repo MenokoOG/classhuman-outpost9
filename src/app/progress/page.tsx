@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ProgressExport } from "@/components/progress-export";
 import { ProgressImport } from "@/components/progress-import";
 import { ProgressReset } from "@/components/progress-reset";
 import { ProgressSummary } from "@/components/progress-summary";
 import { SiteHeader } from "@/components/site-header";
 import { UnitErrorBoundary } from "@/components/unit-error-boundary";
+import { fileFormatPath } from "@/lib/routes";
 
 export const metadata: Metadata = {
   title: "Progress",
@@ -29,6 +31,9 @@ export default function ProgressPage() {
           <div className="wrap stack">
             <h2 id="export">Download it</h2>
             <p>The file is plain text you can read. Keep it as a backup, or use it to move to another browser or computer.</p>
+            <p>
+              <Link href={fileFormatPath()}>See what the file holds</Link>
+            </p>
             <UnitErrorBoundary unit="progress-file">
               <ProgressExport />
             </UnitErrorBoundary>

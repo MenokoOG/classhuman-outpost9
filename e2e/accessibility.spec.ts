@@ -19,6 +19,7 @@ const ROUTES: readonly (readonly [string, string])[] = [
   ["lesson with a chart", "./modules/pcad/lessons/pcad-5/"],
   ["practice exam", "./modules/pcea/quizzes/exam/"],
   ["progress", "./progress/"],
+  ["how it works", "./how-it-works/"],
   ["offline", "./offline/"],
   ["not found", "./no-such-page/"],
 ];
