@@ -2,7 +2,7 @@
 
 A free Python course from classHuman AI. You learn Python by keeping a Mars base alive: 9 tracks, 51 lessons, 317 quiz questions and 8 practice exams. Eight tracks each follow one Python Institute exam. This course isn't affiliated with the Python Institute.
 
-Status: version 1.0.0 is prepared and not published yet. The planned address is https://menokoog.github.io/classhuman-outpost9/. Nothing is live there until the first deploy.
+Status: version 1.0.0 is live at https://menokoog.github.io/classhuman-outpost9/.
 
 ## Screenshots
 
@@ -96,7 +96,7 @@ Installing has been checked against the local build only: the manifest, the icon
 
 ## Deploy and roll back
 
-`.github/workflows/deploy.yml` publishes a release to GitHub Pages. It has not run yet. Treat its first run as a test of the file.
+`.github/workflows/deploy.yml` publishes a release to GitHub Pages. Its first run published version 1.0.0 on 2026-12-29, and all three smoke checks passed. The rollback path has not been used yet.
 
 It starts when a tag of the form `v1.2.3` is pushed, or when someone runs it by hand with a tag. It has three jobs, in order:
 
