@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { QuizForm } from "@/components/quiz-form";
+import { ExamRunner } from "@/components/exam-runner";
 import { SiteHeader } from "@/components/site-header";
 import { TrackScene } from "@/components/track-scene";
 import { getModule, loadCourse } from "@/content/load-course";
 import { toQuestionViews } from "@/content/quiz-view";
 import { EXAM_QUIZ_ID, examPath, lessonPath, modulePath } from "@/lib/routes";
+import { examQuizId } from "@/progress/course-index";
 import { practiceExamMinutes } from "@/quiz/exam-time";
 
 interface Params {
@@ -60,7 +61,8 @@ export default async function ExamPage({ params }: { params: Promise<Params> }) 
         </section>
         <section className="band">
           <div className="wrap">
-            <QuizForm
+            <ExamRunner
+              quizId={examQuizId(moduleId)}
               questions={questions}
               lessons={courseModule.lessons.map((lesson) => ({ id: lesson.id, title: lesson.title, href: lessonPath(moduleId, lesson.id) }))}
               minutes={minutes}
