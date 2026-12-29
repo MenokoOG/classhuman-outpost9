@@ -8,17 +8,22 @@ import "@/styles/palettes.css";
 import "@/styles/globals.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { OfflineProvider } from "@/components/offline-provider";
+import { OfflineStatus } from "@/components/offline-status";
 import { ProgressProvider } from "@/components/progress-provider";
 import { StorageBanner } from "@/components/storage-banner";
 import { TrainerNotesProvider } from "@/components/trainer-notes";
+import { UnitErrorBoundary } from "@/components/unit-error-boundary";
+import { UpdatePrompt } from "@/components/update-prompt";
 import { toCourseIndex } from "@/content/course-index";
 import { loadCourse } from "@/content/load-course";
-import { SITE_NAME } from "@/lib/site-config";
+import { SITE_NAME, withBasePath } from "@/lib/site-config";
 import packageJson from "../../package.json";
 
 export const metadata: Metadata = {
   title: { default: `${SITE_NAME} Python course`, template: `%s | ${SITE_NAME}` },
   description: "Learn Python by keeping a Mars base alive.",
+  manifest: withBasePath("/manifest.webmanifest"),
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -29,8 +34,24 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Skip to the content
         </a>
         <ProgressProvider course={toCourseIndex(loadCourse())} appVersion={packageJson.version}>
-          <StorageBanner />
-          <TrainerNotesProvider>{children}</TrainerNotesProvider>
+          <OfflineProvider>
+            <UnitErrorBoundary unit="offline">
+              <UpdatePrompt />
+            </UnitErrorBoundary>
+            <UnitErrorBoundary unit="progress">
+              <StorageBanner />
+            </UnitErrorBoundary>
+            <TrainerNotesProvider>
+              <UnitErrorBoundary unit="content">{children}</UnitErrorBoundary>
+            </TrainerNotesProvider>
+            <footer className="site-footer">
+              <div className="wrap">
+                <UnitErrorBoundary unit="offline">
+                  <OfflineStatus />
+                </UnitErrorBoundary>
+              </div>
+            </footer>
+          </OfflineProvider>
         </ProgressProvider>
       </body>
     </html>

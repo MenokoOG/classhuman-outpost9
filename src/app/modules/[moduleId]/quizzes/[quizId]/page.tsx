@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ExamRunner } from "@/components/exam-runner";
 import { SiteHeader } from "@/components/site-header";
 import { TrackScene } from "@/components/track-scene";
+import { UnitErrorBoundary } from "@/components/unit-error-boundary";
 import { getModule, loadCourse } from "@/content/load-course";
 import { toQuestionViews } from "@/content/quiz-view";
 import { EXAM_QUIZ_ID, examPath, lessonPath, modulePath } from "@/lib/routes";
@@ -61,13 +62,15 @@ export default async function ExamPage({ params }: { params: Promise<Params> }) 
         </section>
         <section className="band">
           <div className="wrap">
-            <ExamRunner
-              quizId={examQuizId(moduleId)}
-              questions={questions}
-              lessons={courseModule.lessons.map((lesson) => ({ id: lesson.id, title: lesson.title, href: lessonPath(moduleId, lesson.id) }))}
-              minutes={minutes}
-              passPercent={exam.passPercent}
-            />
+            <UnitErrorBoundary unit="quiz">
+              <ExamRunner
+                quizId={examQuizId(moduleId)}
+                questions={questions}
+                lessons={courseModule.lessons.map((lesson) => ({ id: lesson.id, title: lesson.title, href: lessonPath(moduleId, lesson.id) }))}
+                minutes={minutes}
+                passPercent={exam.passPercent}
+              />
+            </UnitErrorBoundary>
           </div>
         </section>
       </main>

@@ -7,6 +7,7 @@ import { LessonPoints } from "@/components/lesson-points";
 import { InlineHtml, Prose } from "@/components/rich-text";
 import { SiteHeader } from "@/components/site-header";
 import { TrackScene } from "@/components/track-scene";
+import { UnitErrorBoundary } from "@/components/unit-error-boundary";
 import { lessonNeighbors, type Neighbor } from "@/content/lesson-neighbors";
 import { getLesson, getModule, getQuiz, loadCourse } from "@/content/load-course";
 import { toQuestionViews } from "@/content/quiz-view";
@@ -137,7 +138,9 @@ export default async function LessonPage({ params }: { params: Promise<Params> }
         <section className="band band-f1" aria-labelledby="check">
           <div className="wrap">
             <h2 id="check">Check yourself</h2>
-            <LessonCheck questions={toQuestionViews(quiz)} />
+            <UnitErrorBoundary unit="quiz">
+              <LessonCheck questions={toQuestionViews(quiz)} />
+            </UnitErrorBoundary>
           </div>
         </section>
 

@@ -14,6 +14,9 @@ export default defineConfig({
     // exactly as GitHub Pages serves a project site.
     baseURL: `http://127.0.0.1:${PORT}${BASE_PATH}/`,
     trace: "retain-on-failure",
+    // Most tests run without the service worker, so each one sees the server's files directly.
+    // The offline tests turn it on with test.use({ serviceWorkers: "allow" }).
+    serviceWorkers: "block",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
