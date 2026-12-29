@@ -100,7 +100,7 @@ Installing has been checked against the local build only: the manifest, the icon
 
 It starts when a tag of the form `v1.2.3` is pushed, or when someone runs it by hand with a tag. It has three jobs, in order:
 
-1. **verify** checks out the tag and refuses it if its commit is not on `main`. Then it runs the same gates as CI: lint, typecheck, unit tests, build, `npm audit`, the secret scan and the end-to-end tests. It uploads `out/` for Pages.
+1. **verify** checks out the tag and refuses it if its commit is not on `main`. It also refuses a tag that does not match the version in `package.json`. Then it runs the same gates as CI: lint, typecheck, unit tests, build, `npm audit`, the secret scan and the end-to-end tests. It uploads `out/` for Pages.
 2. **deploy** publishes that upload. It is the only job with write access, and it runs no project code.
 3. **smoke** runs `scripts/smoke-check.mjs` against the address the deploy reports, with the release version from the tag.
 

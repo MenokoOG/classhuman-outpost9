@@ -71,3 +71,13 @@ test("the exam clock counts down and scores the exam when time runs out", async 
   await expect(page.getByText("Time is up. Your answers so far were scored.")).toBeVisible();
   await expect(page.locator(".big-score")).toHaveText("0%");
 });
+
+test("the exam clock sticks under the top bar, or at the top where the bar scrolls away", async ({ page }) => {
+  await page.goto("./modules/pcep/quizzes/exam/");
+  await page.getByRole("button", { name: "Start the clock" }).click();
+  const clock = page.getByRole("timer");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(clock).toHaveCSS("top", "100px");
+  await page.setViewportSize({ width: 667, height: 375 });
+  await expect(clock).toHaveCSS("top", "0px");
+});
