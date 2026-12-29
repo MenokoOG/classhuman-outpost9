@@ -46,6 +46,14 @@ node scripts/content-count-report.mjs
 
 If you have the artifact's `lessons.json`, pass its path to compare both sides. The same file turns on a field-by-field parity test: `OUTPOST9_ARTIFACT_JSON=/path/to/lessons.json npm test`. Without it that test is skipped.
 
+### Progress
+
+Progress stays in the reader's browser, in localStorage under the key `classhuman-outpost9:progress:v1`. It holds the lessons marked done and the latest and best result of each practice exam. Nothing is sent to a server.
+
+The Progress page downloads that state as a Markdown file, `outpost9-progress-YYYY-MM-DD.md`, and reads one back. The file carries a SHA-256 checksum, so a damaged or hand-edited file is rejected. The checksum does not prove who made the file: results are self-reported. [ADR 0002](docs/adr/0002-progress-file-format.md) documents the format and every rejection code.
+
+The code is in three units. `src/progress/` holds the state, its validator and the store. `src/progress-file/` writes and reads the file and makes no browser call. `src/content/course-index.ts` builds the small list of IDs both need.
+
 ### Secret scan
 
 `npm run scan:secrets` runs [gitleaks](https://github.com/gitleaks/gitleaks) over the git history and over `out/`. It looks for the binary at `.tools/gitleaks`, then on your `PATH`. CI downloads version 8.30.1 and verifies its checksum.

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { SITE_NAME } from "@/lib/site-config";
-import { homePath } from "@/lib/routes";
+import { homePath, progressPath } from "@/lib/routes";
 import { TrainerNotesToggle } from "./trainer-notes";
 
 export interface Crumb {
@@ -8,8 +8,8 @@ export interface Crumb {
   readonly href: string;
 }
 
-/** The sticky top bar: site name, where you are, and the trainer notes switch. */
-export function SiteHeader({ crumbs = [] }: { crumbs?: readonly Crumb[] }) {
+/** The sticky top bar: site name, where you are, the Progress link and the trainer notes switch. */
+export function SiteHeader({ crumbs = [], onProgressPage = false }: { crumbs?: readonly Crumb[]; onProgressPage?: boolean }) {
   return (
     <header className="site-header">
       <nav className="wrap" aria-label="Course">
@@ -20,6 +20,9 @@ export function SiteHeader({ crumbs = [] }: { crumbs?: readonly Crumb[] }) {
           </Link>
         ))}
         <span className="push">
+          <Link href={progressPath()} aria-current={onProgressPage ? "page" : undefined}>
+            Progress
+          </Link>
           <TrainerNotesToggle />
         </span>
       </nav>

@@ -191,3 +191,29 @@ ul.plain-list li { margin-bottom: 10px; max-width: 72ch; }
   .track-grid, .point { grid-template-columns: minmax(0, 1fr); }
   .point .point-text, .point .point-code { grid-column: 1; }
 }
+
+/* Progress: saved state, marks and the progress page. */
+.storage-banner p { max-width: none; margin: 0; padding: 12px max(4vw, 16px); font-weight: 700; background: var(--no); color: #fff; --ring: #fff; }
+.storage-banner p + p { border-top: 1px solid #fff; }
+.storage-banner a { color: inherit; }
+.lessons-done { font-weight: 700; }
+.site-header .push { display: flex; gap: 8px; align-items: center; }
+.track-bar { display: block; width: 100%; height: 14px; margin: 8px 0 14px; border: 0; border-radius: 7px; overflow: hidden; appearance: none; background: color-mix(in srgb, currentColor 18%, transparent); color: inherit; }
+.track-bar::-webkit-progress-bar { background: transparent; }
+.track-bar::-webkit-progress-value { background: currentColor; }
+.track-bar::-moz-progress-bar { background: currentColor; }
+.chips .num.is-done { background: var(--f3); color: var(--i3); }
+.best-so-far { font-weight: 700; }
+.lesson-nav { align-items: center; }
+.file-pick { display: grid; gap: 8px; font-weight: 700; }
+.file-pick input { font: inherit; min-height: 44px; max-width: 100%; }
+.file-pick input::file-selector-button { font: 700 16px var(--font-display); min-height: 44px; padding: 8px 18px; margin-right: 12px; border: 0; border-radius: 10px; background: var(--ink); color: var(--bg); cursor: pointer; }
+.import-panel:focus { outline: none; }
+.confirm { padding: 16px 20px; border-radius: 16px; background: var(--paper); color: var(--ink); --ring: var(--ink); }
+.confirm > * + * { margin-top: 12px; }
+.confirm h3 { margin: 0; }
+.button-row { display: flex; flex-wrap: wrap; gap: 12px; }
+button.quiet { background: transparent; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
+button:disabled { opacity: 0.55; cursor: not-allowed; filter: none; text-decoration: none; }
+.notice ul { margin: 8px 0; }
+.notice > * + * { margin-top: 8px; }

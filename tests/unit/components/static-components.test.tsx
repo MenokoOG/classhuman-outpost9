@@ -8,7 +8,9 @@ import { SiteHeader } from "@/components/site-header";
 import { TrackScene } from "@/components/track-scene";
 import { TrackSection } from "@/components/track-section";
 import { TrainerNotesProvider, TrainerNotesToggle } from "@/components/trainer-notes";
-import { getModule } from "@/content/load-course";
+import { toCourseIndex } from "@/content/course-index";
+import { getModule, loadCourse } from "@/content/load-course";
+import { WithProgress } from "../../helpers/progress";
 
 describe("CodeBox", () => {
   it("shows the label, highlighted code and the output", () => {
@@ -67,17 +69,27 @@ describe("LessonMission", () => {
 });
 
 describe("TrackSection", () => {
+  const course = toCourseIndex(loadCourse());
+  const track = (id: string, props: { alt?: boolean; linkTitle?: boolean } = {}) =>
+    renderToStaticMarkup(
+      <WithProgress course={course}>
+        <TrackSection courseModule={getModule(id)} {...props} />
+      </WithProgress>,
+    );
+
   it("lists exam facts, the practice exam link and every lesson", () => {
-    const html = renderToStaticMarkup(<TrackSection courseModule={getModule("pcep")} />);
+    const html = track("pcep");
     for (const text of ["Landing", "Python basics", "PCEP-30-03", "35 questions", "50 minutes", "70% to pass", "Practice exam", "Wake the station", "17%"]) {
       expect(html).toContain(text);
     }
     expect(html.match(/<li><a /g)).toHaveLength(5);
+    expect(html).toContain('aria-label="Landing: 0 of 5 lessons done"');
+    expect(html).toContain('<span class="num" aria-hidden="true">1</span>');
   });
 
   it("leaves out minutes when the exam has no time limit, and the exam link when there is no exam", () => {
-    expect(renderToStaticMarkup(<TrackSection courseModule={getModule("pcea")} alt linkTitle={false} />)).not.toContain("minutes");
-    const cap = renderToStaticMarkup(<TrackSection courseModule={getModule("cap")} />);
+    expect(track("pcea", { alt: true, linkTitle: false })).not.toContain("minutes");
+    const cap = track("cap");
     expect(cap).toContain("No exam");
     expect(cap).not.toContain("Practice exam");
   });
@@ -95,6 +107,16 @@ describe("SiteHeader, TrackScene and rich text", () => {
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
     expect(html).toContain('class="notes-off"');
     expect(html).toContain("Trainer notes: off");
+    expect(html).toContain('href="/progress');
+  });
+
+  it("marks the Progress link as current on the progress page", () => {
+    const html = renderToStaticMarkup(
+      <TrainerNotesProvider>
+        <SiteHeader onProgressPage />
+      </TrainerNotesProvider>,
+    );
+    expect(html).toMatch(/<a[^>]*aria-current="page"[^>]*>Progress<\/a>/);
   });
 
   it("refuses a toggle with no provider", () => {
