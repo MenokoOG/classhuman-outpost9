@@ -20,7 +20,7 @@ These were taken from the static build, served locally.
 
 ## How it works
 
-The site explains itself at `/how-it-works/`, linked from the top bar of every page. That page covers what the course holds, where progress is saved, the progress file and its format, offline use and privacy. The source is `src/app/how-it-works/page.tsx`. The counts and the example file on it are built from `content/` and the progress file code, so they can't drift from the course.
+The site explains itself at `/how-it-works/`, linked from the top bar of every page. That page covers what the course holds, where progress is saved, the progress file and its format, offline use and privacy. The source is `src/app/how-it-works/page.tsx`. The counts and the example file on it are built from `content/` and the progress file code (`src/progress-file/example-progress-file.ts`), so they can't drift from the course.
 
 ## Develop
 
@@ -70,7 +70,7 @@ Progress stays in the reader's browser, in localStorage under the key `classhuma
 
 The Progress page downloads that state as a Markdown file, `outpost9-progress-YYYY-MM-DD.md`, and reads one back. The file carries a SHA-256 checksum, so a damaged or hand-edited file is rejected. The checksum does not prove who made the file: results are self-reported. [ADR 0002](docs/adr/0002-progress-file-format.md) documents the format and every rejection code.
 
-The code is in three units. `src/progress/` holds the state, its validator and the store. `src/progress-file/` writes and reads the file and makes no browser call. `src/content/course-index.ts` builds the small list of IDs both need.
+The code is in three units. `src/progress/` holds the state, its validator and the store. `src/progress-file/` writes and reads the file and makes no browser call. It also builds the example file for the explainer, at build time. `src/content/course-index.ts` builds the small list of IDs both need.
 
 ### Offline
 
@@ -102,17 +102,17 @@ It starts when a tag of the form `v1.2.3` is pushed, or when someone runs it by 
 
 1. **verify** checks out the tag and refuses it if its commit is not on `main`. Then it runs the same gates as CI: lint, typecheck, unit tests, build, `npm audit`, the secret scan and the end-to-end tests. It uploads `out/` for Pages.
 2. **deploy** publishes that upload. It is the only job with write access, and it runs no project code.
-3. **smoke** runs `scripts/smoke-check.mjs` against the address the deploy reports.
+3. **smoke** runs `scripts/smoke-check.mjs` against the address the deploy reports, with the release version from the tag.
 
-The smoke check asks for three pages: the home page, the first lesson and the first practice exam. A page passes on HTTP 200 plus text that only the right page holds. Each check retries every 5 seconds for up to 60 seconds, since Pages can take a moment to serve a new deploy. The script exits 1 if any check fails. You can point it at any copy of the site:
+The smoke check asks for three pages: the home page, the first lesson and the first practice exam. A page passes on HTTP 200 plus text that only that kind of page holds. With `--expect-version`, the home page must also carry that release version, which proves the new release is the one served. Each check retries every 5 seconds for up to 60 seconds, since Pages can take a moment to serve a new deploy. The script exits 1 if any check fails and 2 on a bad argument. You can point it at any copy of the site, with or without a version:
 
 ```bash
-node scripts/smoke-check.mjs https://menokoog.github.io/classhuman-outpost9/
+node scripts/smoke-check.mjs https://menokoog.github.io/classhuman-outpost9/ --expect-version 1.0.0
 ```
 
-Nothing rolls back on its own. If the smoke job fails, the new release is live and a person decides. To roll back, open Actions, choose the deploy workflow, choose "Run workflow" and enter the previous release tag. That run goes through verify, deploy and smoke again with the older tag.
+Nothing rolls back on its own. If the smoke job fails, the new release is live and a person decides. To roll back, open Actions, choose the deploy workflow, choose "Run workflow" and enter the previous release tag. That run goes through verify, deploy and smoke again with the older tag. A rollback can fail at verify, for example on a new advisory against the old tag's dependencies.
 
-The workflow needs two repository settings, set once by the owner: the Pages source is "GitHub Actions", and the `github-pages` environment allows `v*.*.*` tags to deploy.
+The workflow needs two repository settings, set once by the owner: the Pages source is "GitHub Actions", and the `github-pages` environment allows both the `main` branch and `v*.*.*` tags to deploy. It needs both because a manual rollback run starts on `main` and carries the tag only as an input. A tag ruleset that limits who can create `v*` tags is recommended: the tag-on-main check guards against mistakes and is not a security boundary.
 
 ## Decisions
 

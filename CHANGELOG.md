@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-12-29
+## [1.0.0] - Unreleased
 
 ### Added
 
@@ -40,14 +40,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - App icons: a "9" in the heading font, as five PNG files in `public/icons/`. The manifest now lists a 192 pixel icon, a 512 pixel icon and a maskable 512 pixel icon, and each page links a favicon and an Apple touch icon. A browser that supports it can offer to install the site as an app. `scripts/make-icons.mjs` redraws the files.
 - ADR 0004: app icons.
 - `.github/workflows/deploy.yml`: a `v*.*.*` tag on `main` runs the CI gates, deploys `out/` to GitHub Pages and smoke checks the live site. Running it by hand with the previous tag is the rollback. The workflow has not run yet.
-- `scripts/smoke-check.mjs`: checks that the home page, one lesson and one practice exam render, with up to 60 seconds of retries per check.
+- `scripts/smoke-check.mjs`: checks that the home page, one lesson and one practice exam render, with up to 60 seconds of retries per check. A page passes on HTTP 200 plus text that only that kind of page holds. With `--expect-version`, which the deploy workflow passes, the home page must also carry the release version. That proves the new release is the one served.
 - Screenshots in `docs/screenshots/`, shown in the README.
 
 ### Changed
 
 - `npm run build` now also writes the policy into each page and builds the service worker.
 - Starting a practice exam moves focus to the questions, and "Try again" moves it back to the start button.
-- At 760 pixels wide and below, the top bar is two rows: the site name and where you are, then the links.
+- At 760 pixels wide and below, the top bar is two rows: the site name and where you are, then the links. It is 100 pixels tall, so a focus ring fits inside it. On a screen that is also 480 pixels tall or less, the bar scrolls away with the page.
 - The version is 1.0.0. Progress files written from this release carry `appVersion: 1.0.0`.
 
 ### Fixed

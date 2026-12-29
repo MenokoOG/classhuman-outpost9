@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the latest release is supported. The live site always serves the latest release.
+Only the latest release is supported.
 
 ## Report a vulnerability
 
