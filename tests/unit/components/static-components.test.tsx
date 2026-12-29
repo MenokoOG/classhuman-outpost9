@@ -108,6 +108,7 @@ describe("SiteHeader, TrackScene and rich text", () => {
     expect(html).toContain('class="notes-off"');
     expect(html).toContain("Trainer notes: off");
     expect(html).toContain('href="/progress');
+    expect(html).toMatch(/<a href="\/how-it-works\/?">How it works<\/a>/);
   });
 
   it("marks the Progress link as current on the progress page", () => {
@@ -117,6 +118,26 @@ describe("SiteHeader, TrackScene and rich text", () => {
       </TrainerNotesProvider>,
     );
     expect(html).toMatch(/<a[^>]*aria-current="page"[^>]*>Progress<\/a>/);
+  });
+
+  it("marks the How it works link as current on the explainer, and only that link", () => {
+    const html = renderToStaticMarkup(
+      <TrainerNotesProvider>
+        <SiteHeader onHowItWorksPage />
+      </TrainerNotesProvider>,
+    );
+    expect(html).toMatch(/<a[^>]*aria-current="page"[^>]*>How it works<\/a>/);
+    expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+  });
+
+  it("puts How it works ahead of Progress", () => {
+    const html = renderToStaticMarkup(
+      <TrainerNotesProvider>
+        <SiteHeader />
+      </TrainerNotesProvider>,
+    );
+    expect(html.indexOf(">How it works<")).toBeGreaterThan(-1);
+    expect(html.indexOf(">How it works<")).toBeLessThan(html.indexOf(">Progress<"));
   });
 
   it("refuses a toggle with no provider", () => {

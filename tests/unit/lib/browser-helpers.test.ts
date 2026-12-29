@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { downloadText } from "@/lib/download-text";
-import { progressPath } from "@/lib/routes";
+import { FILE_FORMAT_ANCHOR, fileFormatPath, howItWorksPath, progressPath } from "@/lib/routes";
 import { createStoredFlag } from "@/lib/stored-flag";
 import { MemoryStorage, namedError } from "../../fixtures/progress-samples";
 
@@ -75,5 +75,16 @@ describe("downloadText", () => {
 describe("progressPath", () => {
   it("ends with a slash like every route", () => {
     expect(progressPath()).toBe("/progress/");
+  });
+});
+
+describe("howItWorksPath and fileFormatPath", () => {
+  it("ends with a slash like every route", () => {
+    expect(howItWorksPath()).toBe("/how-it-works/");
+  });
+
+  it("points at the file format section of the explainer", () => {
+    expect(FILE_FORMAT_ANCHOR).toBe("file-format");
+    expect(fileFormatPath()).toBe("/how-it-works/#file-format");
   });
 });
