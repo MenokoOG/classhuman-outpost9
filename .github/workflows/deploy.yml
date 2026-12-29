@@ -14,8 +14,11 @@
 #
 # Repository setup this workflow needs, done once by the owner:
 #   - Pages source set to "GitHub Actions".
-#   - The github-pages environment must allow v*.*.* tags to deploy. By default it
-#     may allow only the default branch, and then a tag run stops at the deploy job.
+#   - The github-pages environment must allow both the main branch and v*.*.* tags to
+#     deploy. A tag push runs on the tag. A manual rollback run starts on main and
+#     carries the tag only as an input. Without both rules a run stops at the deploy job.
+#   - Recommended: a tag ruleset that limits who can create v* tags. The tag-on-main
+#     check guards against mistakes. It is not a security boundary.
 #
 # Status: written and never run. Treat the first run as a test of this file.
 # Actions are pinned to commit SHAs; the tag sits in the trailing comment. Dependabot bumps both.
@@ -53,7 +56,8 @@ jobs:
       - name: Release tag must look like v1.2.3
         run: |
           set -euo pipefail
-          if ! printf '%s' "$RELEASE_TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+          # A whole-string match. A line-by-line match would pass a value with a second line.
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "::error::\"$RELEASE_TAG\" is not a release tag. Expected the form v1.2.3."
             exit 1
           fi
@@ -141,8 +145,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-      - name: Smoke check the live site (home page, one lesson, one quiz page)
-        run: node scripts/smoke-check.mjs "$PAGE_URL"
+      - name: Smoke check the live site (home page with this release's version, one lesson, one quiz page)
+        run: node scripts/smoke-check.mjs "$PAGE_URL" --expect-version "${RELEASE_TAG#v}"
       - name: Say how to roll back
         if: failure()
         run: |

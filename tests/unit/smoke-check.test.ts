@@ -1,3 +1,7 @@
+import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import { getLesson, getModule } from "@/content/load-course";
 import { examPath, homePath, lessonPath } from "@/lib/routes";
@@ -25,14 +29,19 @@ interface Options {
   readonly retryDelayMs?: number;
   readonly log?: (line: string) => void;
   readonly logError?: (line: string) => void;
+  readonly expectedVersion?: string | null;
 }
 
 /** The script's exports. It is plain JavaScript, so its shape is written down here. */
 interface SmokeCheck {
   readonly CHECK_BUDGET_MS: number;
   readonly CHECKS: readonly Check[];
+  readonly USAGE: string;
   parseBaseUrl(value: unknown): URL;
-  evaluateResponse(status: number, body: string, markers: readonly string[]): { ok: boolean; reason?: string };
+  parseExpectedVersion(value: unknown): string;
+  parseArgs(args: readonly string[]): { baseUrl: URL; expectedVersion: string | null };
+  evaluateResponse(status: number, body: string, markers: readonly string[], expectedVersion?: string | null): { ok: boolean; reason?: string };
+  isInvokedDirectly(invokedPath: string | undefined, moduleUrl: string): boolean;
   runCheck(check: Check, baseUrl: URL, options?: Options): Promise<CheckResult>;
   formatResult(result: CheckResult): string;
   main(args: readonly string[], options?: Options): Promise<number>;
@@ -65,11 +74,18 @@ function fakeFetch(answers: ReadonlyArray<{ status: number; body: string }>) {
   return { fetch, calls };
 }
 
-/** A fetch that serves every check's own page, as a healthy site does. */
-const healthyFetch: FetchLike = async (url) => {
+/** The version as the built page carries it: inside inline script data, with escaped quotes. */
+const versionPayload = (version: string): string =>
+  String.raw`<script>self.__next_f.push([1,"{\"course\":{\"version\":\"9.9.9\"},\"appVersion\":\"${version}\",\"children\":\"$L5\"}"])</script>`;
+
+/** A fetch that serves every check's own page with the given release version, as a healthy site does. */
+const siteAt = (version: string): FetchLike => async (url) => {
   const match = smoke.CHECKS.find((candidate) => new URL(candidate.path, BASE).href === url);
-  return match ? { status: 200, text: async () => page(match.markers) } : { status: 404, text: async () => "Not found" };
+  return match
+    ? { status: 200, text: async () => page([...match.markers, versionPayload(version)]) }
+    : { status: 404, text: async () => "Not found" };
 };
+const healthyFetch = siteAt("1.0.0");
 
 describe("smoke check targets", () => {
   it("has the three ruled checks with a 60 second budget each", () => {
@@ -136,6 +152,88 @@ describe("evaluateResponse", () => {
     expect(result.reason).toContain("missing marker");
     expect(result.reason).toContain("<h2>B</h2>");
     expect(result.reason).not.toContain("<h1>A</h1>");
+  });
+});
+
+describe("parseExpectedVersion and parseArgs", () => {
+  it("accepts three numbers with dots", () => {
+    expect(smoke.parseExpectedVersion("1.2.3")).toBe("1.2.3");
+    expect(smoke.parseExpectedVersion("10.0.12")).toBe("10.0.12");
+  });
+
+  it("rejects anything else", () => {
+    for (const bad of [undefined, "", "v1.2.3", "1.2", "1.2.3.4", "1.2.x", "1.2.3-rc.1", " 1.2.3", "1.2.3\n4.5.6"]) {
+      expect(() => smoke.parseExpectedVersion(bad)).toThrow(TypeError);
+    }
+  });
+
+  it("reads the base URL alone, or with an expected version", () => {
+    expect(smoke.parseArgs([BASE.href])).toEqual({ baseUrl: BASE, expectedVersion: null });
+    expect(smoke.parseArgs([BASE.href, "--expect-version", "1.2.3"])).toEqual({ baseUrl: BASE, expectedVersion: "1.2.3" });
+  });
+
+  it("rejects an unknown flag, a flag with no value and a flag before the URL", () => {
+    expect(() => smoke.parseArgs([BASE.href, "--version", "1.2.3"])).toThrow(TypeError);
+    expect(() => smoke.parseArgs([BASE.href, "--expect-version"])).toThrow(/needs a version of the form 1\.2\.3/);
+    expect(() => smoke.parseArgs(["--expect-version", "1.2.3", BASE.href])).toThrow(TypeError);
+  });
+});
+
+describe("evaluateResponse with an expected version", () => {
+  const markers = ["<h1>A</h1>"];
+
+  it("passes when the page carries that version, with escaped or plain quotes", () => {
+    expect(smoke.evaluateResponse(200, page([...markers, versionPayload("1.2.3")]), markers, "1.2.3")).toEqual({ ok: true });
+    expect(smoke.evaluateResponse(200, page([...markers, '"appVersion":"1.2.3"']), markers, "1.2.3")).toEqual({ ok: true });
+  });
+
+  it("fails on a stale version and names both versions", () => {
+    expect(smoke.evaluateResponse(200, page([...markers, versionPayload("1.2.2")]), markers, "1.2.3")).toEqual({
+      ok: false,
+      reason: 'status 200 but the page carries version "1.2.2", expected version 1.2.3',
+    });
+  });
+
+  it("does not take the course version for the release version", () => {
+    const result = smoke.evaluateResponse(200, page([...markers, versionPayload("1.0.0")]), markers, "9.9.9");
+    expect(result.ok).toBe(false);
+  });
+
+  it("fails when the page carries no version", () => {
+    expect(smoke.evaluateResponse(200, page(markers), markers, "1.2.3")).toEqual({
+      ok: false,
+      reason: "status 200 but the page carries no version, expected version 1.2.3",
+    });
+  });
+
+  it("ignores the version when none is expected", () => {
+    expect(smoke.evaluateResponse(200, page(markers), markers)).toEqual({ ok: true });
+    expect(smoke.evaluateResponse(200, page(markers), markers, null)).toEqual({ ok: true });
+  });
+});
+
+describe("isInvokedDirectly", () => {
+  const scriptPath = fileURLToPath(scriptUrl);
+
+  it("is true for the script's own path and false for another file or none", () => {
+    expect(smoke.isInvokedDirectly(scriptPath, scriptUrl)).toBe(true);
+    expect(smoke.isInvokedDirectly(fileURLToPath(import.meta.url), scriptUrl)).toBe(false);
+    expect(smoke.isInvokedDirectly(undefined, scriptUrl)).toBe(false);
+    expect(smoke.isInvokedDirectly(join(tmpdir(), "no-such-file.mjs"), scriptUrl)).toBe(false);
+  });
+
+  it("is true when the script is reached through a symlink", () => {
+    const directory = mkdtempSync(join(tmpdir(), "smoke-check-"));
+    try {
+      const link = join(directory, "linked.mjs");
+      symlinkSync(scriptPath, link);
+      expect(smoke.isInvokedDirectly(link, scriptUrl)).toBe(true);
+      const linkedDirectory = join(directory, "scripts");
+      symlinkSync(join(scriptPath, ".."), linkedDirectory);
+      expect(smoke.isInvokedDirectly(join(linkedDirectory, "smoke-check.mjs"), scriptUrl)).toBe(true);
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
   });
 });
 
@@ -231,14 +329,59 @@ describe("main", () => {
     expect(errors[1]).toBe("smoke-check: 1 of 3 checks failed");
   });
 
+  it("returns 0 when the home page carries the expected version", async () => {
+    const { log, logError } = logs();
+    const code = await smoke.main([BASE.href, "--expect-version", "1.2.3"], { fetch: siteAt("1.2.3"), ...QUICK, log, logError });
+    expect(code).toBe(0);
+    expect(logError).not.toHaveBeenCalled();
+    expect(log).toHaveBeenLastCalledWith("smoke-check: all 3 checks passed");
+  });
+
+  it("returns 1 when an older release is still served, and says which version it found", async () => {
+    const { log, logError } = logs();
+    const code = await smoke.main([BASE.href, "--expect-version", "1.2.3"], { fetch: siteAt("1.2.2"), ...QUICK, log, logError });
+    expect(code).toBe(1);
+    expect(log).toHaveBeenCalledTimes(2);
+    const errors = logError.mock.calls.map(([line]) => line);
+    expect(errors[0]).toMatch(/^smoke-check: FAIL home page https:\/\/example\.test\/site\/: timed out/);
+    expect(errors[0]).toContain('the page carries version "1.2.2", expected version 1.2.3');
+    expect(errors[1]).toBe("smoke-check: 1 of 3 checks failed");
+  });
+
+  it("checks the version on the home page only", async () => {
+    const homeUrl = new URL(check("home page").path, BASE).href;
+    const fetch: FetchLike = async (url, init) => (url === homeUrl ? siteAt("1.2.3")(url, init) : siteAt("0.0.1")(url, init));
+    const { log, logError } = logs();
+    expect(await smoke.main([BASE.href, "--expect-version", "1.2.3"], { fetch, ...QUICK, log, logError })).toBe(0);
+  });
+
   it("returns 2 on a bad argument and makes no request", async () => {
     const fetch = vi.fn<FetchLike>();
-    for (const args of [[], ["http://example.test/"], ["https://a.test/", "https://b.test/"], ["nope"]]) {
+    const badArguments = [
+      [],
+      ["http://example.test/"],
+      ["https://a.test/", "https://b.test/"],
+      ["nope"],
+      [BASE.href, "--expect-version"],
+      [BASE.href, "--expect-version", "v1.2.3"],
+      [BASE.href, "--expect-version", "1.2"],
+      [BASE.href, "--expect-version", "latest"],
+      [BASE.href, "--expect-version", "1.2.3", "extra"],
+      [BASE.href, "--other", "1.2.3"],
+    ];
+    for (const args of badArguments) {
       const { log, logError } = logs();
       expect(await smoke.main(args, { fetch, log, logError })).toBe(2);
-      expect(logError).toHaveBeenCalledWith("Usage: node scripts/smoke-check.mjs <site base URL>");
+      expect(logError).toHaveBeenCalledWith(smoke.USAGE);
       expect(log).not.toHaveBeenCalled();
     }
     expect(fetch).not.toHaveBeenCalled();
+    expect(smoke.USAGE).toBe("Usage: node scripts/smoke-check.mjs <site base URL> [--expect-version 1.2.3]");
+  });
+
+  it("names the bad version in the message", async () => {
+    const { log, logError } = logs();
+    expect(await smoke.main([BASE.href, "--expect-version", "v1.2.3"], { log, logError })).toBe(2);
+    expect(logError).toHaveBeenCalledWith('smoke-check: --expect-version needs a version of the form 1.2.3, got "v1.2.3".');
   });
 });
