@@ -24,6 +24,13 @@ export const metadata: Metadata = {
   title: { default: `${SITE_NAME} Python course`, template: `%s | ${SITE_NAME}` },
   description: "Learn Python by keeping a Mars base alive.",
   manifest: withBasePath("/manifest.webmanifest"),
+  icons: {
+    icon: [
+      { url: withBasePath("/icons/favicon-32.png"), sizes: "32x32", type: "image/png" },
+      { url: withBasePath("/icons/icon-192.png"), sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: withBasePath("/icons/apple-touch-icon-180.png"), sizes: "180x180", type: "image/png" }],
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

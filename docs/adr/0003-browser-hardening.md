@@ -6,6 +6,8 @@ Date: 2026-12-29
 
 Accepted
 
+2026-12-29: the last consequence below, that the manifest has no icons, is superseded by [ADR 0004](0004-app-icons.md).
+
 ## Context
 
 The site is a static export on GitHub Pages. Pages cannot send response headers, so every browser control has to live in the files themselves. The site shares its `github.io` origin with every other project site of the same account.
