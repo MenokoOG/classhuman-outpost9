@@ -2,7 +2,25 @@
 
 A free Python course from classHuman AI. You learn Python by keeping a Mars base alive: 9 tracks, 51 lessons, 317 quiz questions and 8 practice exams. Eight tracks each follow one Python Institute exam. This course isn't affiliated with the Python Institute.
 
-Status: in development. Nothing is published yet.
+Status: version 1.0.0 is prepared and not published yet. The planned address is https://menokoog.github.io/classhuman-outpost9/. Nothing is live there until the first deploy.
+
+## Screenshots
+
+These were taken from the static build, served locally.
+
+![The home page: the course title, a count of lessons done and a start button above a Mars scene.](docs/screenshots/home.png)
+
+![The first lesson, "Wake the station", with links to its five sections.](docs/screenshots/lesson.png)
+
+![The Progress page: lessons done, and the button that downloads a progress file.](docs/screenshots/progress.png)
+
+![The "How this site works" page, open at its first two sections.](docs/screenshots/how-it-works.png)
+
+<img src="docs/screenshots/practice-exam-phone-dark.png" width="320" alt="A practice exam at phone width in dark colors, with the first of 31 questions.">
+
+## How it works
+
+The site explains itself at `/how-it-works/`, linked from the top bar of every page. That page covers what the course holds, where progress is saved, the progress file and its format, offline use and privacy. The source is `src/app/how-it-works/page.tsx`. The counts and the example file on it are built from `content/` and the progress file code, so they can't drift from the course.
 
 ## Develop
 
@@ -60,9 +78,41 @@ The first visit saves the whole course on the device, about 11 MB. After that it
 
 Most end-to-end tests block the service worker so they see the server's files directly. `e2e/offline.spec.ts` and `e2e/no-data-egress.spec.ts` turn it on.
 
+### Icons and installing
+
+The manifest names three icons, and each page links a favicon and an Apple touch icon. With them a browser that supports it can offer to install the site as an app. The icon is a "9" in the heading font. [ADR 0004](docs/adr/0004-app-icons.md) records the choice.
+
+The five PNG files in `public/icons/` are committed. To redraw them, run this and commit the result. It uses Playwright's Chromium and is not part of the build.
+
+```bash
+node scripts/make-icons.mjs
+```
+
+Installing has been checked against the local build only: the manifest, the icon files and the service worker are served as a browser expects. An install on a real phone or desktop is not tested yet.
+
 ### Secret scan
 
 `npm run scan:secrets` runs [gitleaks](https://github.com/gitleaks/gitleaks) over the git history and over `out/`. It looks for the binary at `.tools/gitleaks`, then on your `PATH`. CI downloads version 8.30.1 and verifies its checksum.
+
+## Deploy and roll back
+
+`.github/workflows/deploy.yml` publishes a release to GitHub Pages. It has not run yet. Treat its first run as a test of the file.
+
+It starts when a tag of the form `v1.2.3` is pushed, or when someone runs it by hand with a tag. It has three jobs, in order:
+
+1. **verify** checks out the tag and refuses it if its commit is not on `main`. Then it runs the same gates as CI: lint, typecheck, unit tests, build, `npm audit`, the secret scan and the end-to-end tests. It uploads `out/` for Pages.
+2. **deploy** publishes that upload. It is the only job with write access, and it runs no project code.
+3. **smoke** runs `scripts/smoke-check.mjs` against the address the deploy reports.
+
+The smoke check asks for three pages: the home page, the first lesson and the first practice exam. A page passes on HTTP 200 plus text that only the right page holds. Each check retries every 5 seconds for up to 60 seconds, since Pages can take a moment to serve a new deploy. The script exits 1 if any check fails. You can point it at any copy of the site:
+
+```bash
+node scripts/smoke-check.mjs https://menokoog.github.io/classhuman-outpost9/
+```
+
+Nothing rolls back on its own. If the smoke job fails, the new release is live and a person decides. To roll back, open Actions, choose the deploy workflow, choose "Run workflow" and enter the previous release tag. That run goes through verify, deploy and smoke again with the older tag.
+
+The workflow needs two repository settings, set once by the owner: the Pages source is "GitHub Actions", and the `github-pages` environment allows `v*.*.*` tags to deploy.
 
 ## Decisions
 

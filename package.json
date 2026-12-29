@@ -1,6 +1,6 @@
 {
   "name": "classhuman-outpost9",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Outpost 9 Python course: a static, offline-capable course site from classHuman AI.",
   "license": "Apache-2.0",
