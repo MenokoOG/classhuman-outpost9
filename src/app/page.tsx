@@ -1,17 +1,15 @@
-import Link from "next/link";
 import { CodeBox } from "@/components/code-box";
+import { CourseProgress } from "@/components/course-progress";
 import { InlineHtml, Prose } from "@/components/rich-text";
 import { SiteHeader } from "@/components/site-header";
 import { TrackScene } from "@/components/track-scene";
 import { TrackSection } from "@/components/track-section";
 import { loadCourse } from "@/content/load-course";
 import { renderInline, renderText } from "@/content/render-markdown";
-import { lessonPath } from "@/lib/routes";
 import { SITE_NAME } from "@/lib/site-config";
 
 export default function HomePage() {
   const course = loadCourse();
-  const first = course.modules[0]?.lessons[0];
   return (
     <>
       <SiteHeader />
@@ -20,11 +18,7 @@ export default function HomePage() {
           <div className="wrap">
             <h1>{SITE_NAME}</h1>
             <Prose html={renderText(course.pitch)} />
-            {first ? (
-              <Link className="btn" href={lessonPath(first.moduleId, first.id)}>
-                Start: {first.title}
-              </Link>
-            ) : null}
+            <CourseProgress />
           </div>
           <TrackScene trackId="pcep" />
         </section>

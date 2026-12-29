@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LessonCheck } from "@/components/lesson-check";
+import { LessonDoneButton } from "@/components/lesson-done-button";
 import { LessonMission } from "@/components/lesson-mission";
 import { LessonPoints } from "@/components/lesson-points";
 import { InlineHtml, Prose } from "@/components/rich-text";
@@ -149,6 +150,7 @@ export default async function LessonPage({ params }: { params: Promise<Params> }
             ) : (
               <span />
             )}
+            <LessonDoneButton lessonId={lesson.id} />
             {next ? (
               <Link className="btn" href={neighborHref(next)}>
                 Next: {next.title}

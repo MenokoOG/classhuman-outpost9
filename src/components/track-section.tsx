@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Module } from "@/content/types";
 import { examPath, lessonPath, modulePath } from "@/lib/routes";
+import { BestScore, LessonMark, TrackProgress } from "./track-progress";
 
 interface TrackSectionProps {
   readonly courseModule: Module;
@@ -10,7 +11,7 @@ interface TrackSectionProps {
   readonly linkTitle?: boolean;
 }
 
-/** One track: its exam facts, blurb, practice exam link and lesson list. */
+/** One track: its exam facts, blurb, progress bar, practice exam link and lesson list. */
 export function TrackSection({ courseModule, alt = false, linkTitle = true }: TrackSectionProps) {
   const { exam } = courseModule;
   return (
@@ -34,9 +35,11 @@ export function TrackSection({ courseModule, alt = false, linkTitle = true }: Tr
             )}
           </ul>
           <p>{courseModule.blurb}</p>
+          <TrackProgress moduleId={courseModule.id} moduleTitle={courseModule.title} />
           {exam ? (
             <Link className="btn" href={examPath(courseModule.id)}>
               Practice exam
+              <BestScore moduleId={courseModule.id} />
             </Link>
           ) : null}
         </div>
@@ -44,7 +47,7 @@ export function TrackSection({ courseModule, alt = false, linkTitle = true }: Tr
           {courseModule.lessons.map((lesson, index) => (
             <li key={lesson.id}>
               <Link href={lessonPath(courseModule.id, lesson.id)}>
-                <span className="num" aria-hidden="true">{index + 1}</span>
+                <LessonMark lessonId={lesson.id} number={index + 1} />
                 <span>{lesson.title}</span>
                 <span className="weight">{lesson.weight}</span>
               </Link>
