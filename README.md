@@ -32,7 +32,7 @@ npm run build
 npm run test:e2e
 ```
 
-`npm run build` writes the static site to `out/`. The end-to-end tests serve `out/` at `http://127.0.0.1:4173/classhuman-outpost9/`, the same sub-path GitHub Pages uses. They need Playwright's Chromium: `npx playwright install chromium`.
+`npm run build` writes the static site to `out/` in three steps: `next build`, then `scripts/add-csp-hashes.mjs` writes a Content Security Policy into each page, then `scripts/build-service-worker.mjs` writes `out/sw.js`. The order matters, and [ADR 0003](docs/adr/0003-browser-hardening.md) says why. The end-to-end tests serve `out/` at `http://127.0.0.1:4173/classhuman-outpost9/`, the same sub-path GitHub Pages uses. They need Playwright's Chromium: `npx playwright install chromium`.
 
 ### Content
 
@@ -53,6 +53,12 @@ Progress stays in the reader's browser, in localStorage under the key `classhuma
 The Progress page downloads that state as a Markdown file, `outpost9-progress-YYYY-MM-DD.md`, and reads one back. The file carries a SHA-256 checksum, so a damaged or hand-edited file is rejected. The checksum does not prove who made the file: results are self-reported. [ADR 0002](docs/adr/0002-progress-file-format.md) documents the format and every rejection code.
 
 The code is in three units. `src/progress/` holds the state, its validator and the store. `src/progress-file/` writes and reads the file and makes no browser call. `src/content/course-index.ts` builds the small list of IDs both need.
+
+### Offline
+
+The first visit saves the whole course on the device, about 11 MB. After that it opens with no network. The service worker is only built by `npm run build`, so `npm run dev` runs without it. A new release waits until the reader presses "Reload to update".
+
+Most end-to-end tests block the service worker so they see the server's files directly. `e2e/offline.spec.ts` and `e2e/no-data-egress.spec.ts` turn it on.
 
 ### Secret scan
 

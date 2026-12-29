@@ -219,8 +219,9 @@ button:disabled { opacity: 0.55; cursor: not-allowed; filter: none; text-decorat
 .notice > * + * { margin-top: 8px; }
 
 /* Offline: the update prompt, the footer status and a unit that failed. */
-.update-prompt p { max-width: none; margin: 0; padding: 12px max(4vw, 16px); font-weight: 700; background: var(--ink); color: var(--bg); --ring: var(--bg); display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.update-prompt p { border-bottom: 2px solid var(--f1); max-width: none; margin: 0; padding: 12px max(4vw, 16px); font-weight: 700; background: var(--ink); color: var(--bg); --ring: var(--bg); display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
 .update-prompt button { background: var(--bg); color: var(--ink); }
 .site-footer { padding: 18px 0 28px; background: var(--ink); color: var(--bg); }
 .offline-status { margin: 0; min-height: 1.5em; font-size: 15px; }
 .unit-failure { margin: 16px max(4vw, 16px); }
+.exam-body:focus { outline: none; }

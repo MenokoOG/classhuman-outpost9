@@ -26,3 +26,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - A banner when the browser cannot save progress, when saved progress cannot be read, and when it names items the course no longer has.
 - The trainer notes switch is remembered in the browser.
 - ADR 0002: progress file format.
+- Offline use: a service worker saves the whole course on the first visit. Lessons, practice exams and progress then work with no network. A page that is not part of the course shows an offline message with a link home.
+- "A new version of the course is ready" prompt. A new release waits until the reader presses "Reload to update".
+- A footer line that says whether the course is saved for offline use and whether the browser is offline.
+- A web app manifest scoped to the base path. It has no icons yet.
+- A Content Security Policy in every page, built from hashes of the page's inline scripts, with no `unsafe-inline` and no `unsafe-eval`.
+- Error boundaries around each unit, and console logging at unit boundaries that holds a unit, a route and an error code only.
+- End-to-end tests for offline use, the update prompt, the policy, data egress and accessibility. Axe reports zero WCAG 2.2 AA violations on every page type in light and dark colors.
+- ADR 0003: browser hardening and offline use.
+
+### Changed
+
+- `npm run build` now also writes the policy into each page and builds the service worker.
+- Starting a practice exam moves focus to the questions, and "Try again" moves it back to the start button.
+
+### Fixed
+
+- A scrollable code sample with a label now has a role, so assistive technology reads the label.

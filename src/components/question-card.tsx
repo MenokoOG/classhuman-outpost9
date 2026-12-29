@@ -24,7 +24,7 @@ export function QuestionCard({ question, number, selected, reveal, announce, onS
       </legend>
       {question.codeHtml === null ? null : (
         <div className="code-box">
-          <pre tabIndex={0} aria-label={`Question ${number}, code`}>
+          <pre tabIndex={0} role="group" aria-label={`Question ${number}, code`}>
             <code dangerouslySetInnerHTML={{ __html: question.codeHtml }} />
           </pre>
         </div>

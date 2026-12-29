@@ -48,7 +48,8 @@ async function respond(request, url) {
   const path = url.pathname;
   if (REVISIONS.has(path)) {
     const cached = await cache.match(keyFor(path));
-    if (cached) return cached;
+    // The page router checks a page with HEAD before it moves there. Answer that from the saved copy too.
+    if (cached) return request.method === "HEAD" ? new Response(null, { status: 200, headers: cached.headers }) : cached;
   } else if (request.mode === "navigate" && REVISIONS.has(`${path}/`)) {
     return Response.redirect(`${path}/${url.search}`, 302);
   }
@@ -68,7 +69,7 @@ self.addEventListener("message", (event) => {
 });
 self.addEventListener("fetch", (event) => {
   const { request } = event;
-  if (request.method !== "GET") return;
+  if (request.method !== "GET" && request.method !== "HEAD") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || !url.pathname.startsWith(SCOPE)) return;
   event.respondWith(respond(request, url));

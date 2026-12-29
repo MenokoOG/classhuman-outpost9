@@ -63,9 +63,17 @@ export function QuizForm({ questions, lessons, minutes, passPercent, onScored }:
     setAnswers(latestAnswers.current);
   };
 
+  // Start and Try again remove the button that was pressed. Put focus where the reader goes on, so it is never lost.
+  const startButton = useRef<HTMLButtonElement>(null);
+  const hasMoved = useRef(false);
   useEffect(() => {
-    if (phase !== "running") return;
-    firstQuestion.current?.scrollIntoView({ block: "start" });
+    if (phase === "running") {
+      hasMoved.current = true;
+      firstQuestion.current?.focus();
+      firstQuestion.current?.scrollIntoView({ block: "start" });
+    } else if (phase === "ready" && hasMoved.current) {
+      startButton.current?.focus();
+    }
   }, [phase]);
 
   useEffect(() => {
@@ -89,7 +97,7 @@ export function QuizForm({ questions, lessons, minutes, passPercent, onScored }:
           Run without the clock
         </label>
         <p>
-          <button type="button" onClick={start}>
+          <button type="button" ref={startButton} onClick={start}>
             {useClock ? "Start the clock" : "Start"}
           </button>
         </p>
@@ -101,7 +109,7 @@ export function QuizForm({ questions, lessons, minutes, passPercent, onScored }:
   const done = phase === "done";
 
   return (
-    <div className="stack" ref={firstQuestion}>
+    <div className="stack exam-body" ref={firstQuestion} tabIndex={-1}>
       {done ? (
         <ExamResults
           score={scoreQuiz(scorable(pool), answers)}

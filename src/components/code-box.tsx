@@ -17,11 +17,11 @@ export function CodeBox({ label, code, language, output }: CodeBoxProps) {
         <span className="label">{label}</span>
         <CopyButton text={code} what={label} />
       </header>
-      <pre tabIndex={0} aria-label={`${label}, code`}>
+      <pre tabIndex={0} role="group" aria-label={`${label}, code`}>
         <code dangerouslySetInnerHTML={{ __html: renderCode(code, language) }} />
       </pre>
       {output === undefined ? null : (
-        <pre className="output" tabIndex={0} aria-label={`${label}, output`}>
+        <pre className="output" tabIndex={0} role="group" aria-label={`${label}, output`}>
           <span className="output-label">Output</span>
           {output}
         </pre>
