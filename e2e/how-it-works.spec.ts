@@ -158,3 +158,9 @@ test.describe("on a 320px screen", () => {
     });
   }
 });
+
+test("the page says why the course has so much code", async ({ page }) => {
+  await page.goto("./how-it-works/");
+  await expect(page.getByRole("heading", { level: 3, name: "Why so much code?" })).toBeVisible();
+  await expect(page.getByRole("main")).toContainText("We believe in awesome, trustworthy, safe and secure code.");
+});

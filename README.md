@@ -2,7 +2,7 @@
 
 A free Python course from classHuman AI. You learn Python by keeping a Mars base alive: 9 tracks, 51 lessons, 317 quiz questions and 8 practice exams. Eight tracks each follow one Python Institute exam. This course isn't affiliated with the Python Institute.
 
-Status: version 1.0.0 is live at https://menokoog.github.io/classhuman-outpost9/.
+Status: version 1.0.1 is live at https://menokoog.github.io/classhuman-outpost9/.
 
 ## Screenshots
 
@@ -107,7 +107,7 @@ It starts when a tag of the form `v1.2.3` is pushed, or when someone runs it by 
 The smoke check asks for three pages: the home page, the first lesson and the first practice exam. A page passes on HTTP 200 plus text that only that kind of page holds. With `--expect-version`, the home page must also carry that release version, which proves the new release is the one served. Each check retries every 5 seconds for up to 60 seconds, since Pages can take a moment to serve a new deploy. The script exits 1 if any check fails and 2 on a bad argument. You can point it at any copy of the site, with or without a version:
 
 ```bash
-node scripts/smoke-check.mjs https://menokoog.github.io/classhuman-outpost9/ --expect-version 1.0.0
+node scripts/smoke-check.mjs https://menokoog.github.io/classhuman-outpost9/ --expect-version 1.0.1
 ```
 
 Nothing rolls back on its own. If the smoke job fails, the new release is live and a person decides. To roll back, open Actions, choose the deploy workflow, choose "Run workflow" and enter the previous release tag. That run goes through verify, deploy and smoke again with the older tag. A rollback can fail at verify, for example on a new advisory against the old tag's dependencies.

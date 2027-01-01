@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.0.1] - 2027-01-01
+
+### Added
+
+- "How this site works" has a new section, "Why so much code?". It says what classHuman AI believes about code.
+
+### Changed
+
+- The footer on every page now has the copyright line, the license line and a link to "How this site works", like the FSAD course's footer. The offline status stays.
+
 ## [1.0.0] - 2026-12-29
 
 ### Added

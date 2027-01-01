@@ -10,7 +10,7 @@ describe("loadCourse on the real content/ folder", () => {
   const course = loadCourse();
 
   it("loads the course header", () => {
-    expect(course).toMatchObject({ id: "outpost9-python", version: "1.0.0", title: "Outpost 9 Python course" });
+    expect(course).toMatchObject({ id: "outpost9-python", version: "1.0.1", title: "Outpost 9 Python course" });
   });
 
   it("loads the modules in order, each with lessons and one quiz per lesson", () => {

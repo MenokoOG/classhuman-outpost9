@@ -1,7 +1,7 @@
 ---
 kind: course
 id: outpost9-python
-version: 1.0.0
+version: 1.0.1
 title: Outpost 9 Python course
 ---
 
