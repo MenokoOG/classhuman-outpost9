@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 const count = (number: number, one: string, many: string): string => `${number} ${number === 1 ? one : many}`;
 const inOrder = (words: readonly string[]): string => `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`;
 
-/** The explainer: what the course holds, where progress lives, the progress file and its format, offline use and privacy. */
+/** The explainer: what the course holds and why it has so much code, where progress lives, the progress file and its format, offline use and privacy. */
 export default async function HowItWorksPage() {
   const course = loadCourse();
   const lessons = course.modules.flatMap((courseModule) => courseModule.lessons);
@@ -52,6 +52,17 @@ export default async function HowItWorksPage() {
               again, against a clock you can turn off.
             </p>
             <p>The site does not run Python. You type and run the code on your own computer.</p>
+            <h3 id="why-code">Why so much code?</h3>
+            <p>Because software is code. It&apos;s that simple.</p>
+            <p>
+              Our founder&apos;s father was a mainframe programmer and analyst. Our founder is a full stack agentic developer. The machines
+              changed between them, and the work is still code.
+            </p>
+            <p>
+              Every system ever created is code, and so is every system that will be. That includes artificial intelligence: code trains the
+              model, and code runs it. An agent can write code for you. You still have to read it and know if it&apos;s right.
+            </p>
+            <p>We believe in awesome, trustworthy, safe and secure code.</p>
           </div>
         </section>
 
