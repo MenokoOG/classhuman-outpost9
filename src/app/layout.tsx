@@ -9,8 +9,8 @@ import "@/styles/globals.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { OfflineProvider } from "@/components/offline-provider";
-import { OfflineStatus } from "@/components/offline-status";
 import { ProgressProvider } from "@/components/progress-provider";
+import { SiteFooter } from "@/components/site-footer";
 import { StorageBanner } from "@/components/storage-banner";
 import { TrainerNotesProvider } from "@/components/trainer-notes";
 import { UnitErrorBoundary } from "@/components/unit-error-boundary";
@@ -51,13 +51,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <TrainerNotesProvider>
               <UnitErrorBoundary unit="content">{children}</UnitErrorBoundary>
             </TrainerNotesProvider>
-            <footer className="site-footer">
-              <div className="wrap">
-                <UnitErrorBoundary unit="offline">
-                  <OfflineStatus />
-                </UnitErrorBoundary>
-              </div>
-            </footer>
+            <SiteFooter />
           </OfflineProvider>
         </ProgressProvider>
       </body>

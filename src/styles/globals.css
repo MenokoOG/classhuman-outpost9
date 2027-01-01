@@ -221,7 +221,10 @@ button:disabled { opacity: 0.55; cursor: not-allowed; filter: none; text-decorat
 /* Offline: the update prompt, the footer status and a unit that failed. */
 .update-prompt p { border-bottom: 2px solid var(--f1); max-width: none; margin: 0; padding: 12px max(4vw, 16px); font-weight: 700; background: var(--ink); color: var(--bg); --ring: var(--bg); display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
 .update-prompt button { background: var(--bg); color: var(--ink); }
-.site-footer { padding: 18px 0 28px; background: var(--ink); color: var(--bg); }
+.site-footer { padding: 18px 0 28px; background: var(--ink); color: var(--bg); --ring: var(--bg); font-size: 15px; }
+.site-footer-parts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 48px; }
+.site-footer p { margin: 0 0 4px; }
+.site-footer a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
 .offline-status { margin: 0; min-height: 1.5em; font-size: 15px; }
 .unit-failure { margin: 16px max(4vw, 16px); }
 .exam-body:focus { outline: none; }
